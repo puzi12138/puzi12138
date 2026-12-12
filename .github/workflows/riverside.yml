@@ -1,0 +1,42 @@
+name: Refresh the riverside calendar
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 16 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: riverside-calendar
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'puzi12138/puzi12138' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Read public contributions
+        run: python3 scripts/fetch_stats.py
+      - name: Find a route through the current contribution calendar
+        uses: Platane/snk/svg-only@a041d6c27ba561a39f5be9c26a784812765e434b
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: dist/snake.svg
+      - name: Render the daytime and nighttime bridges
+        run: |
+          node scripts/style-snake.mjs
+          python3 scripts/render_metrics.py
+          python3 scripts/refresh_page.py
+      - name: Save verified snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/stats.json assets/snake.svg assets/metrics-*.svg index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh the contribution bridge"
+            git push
+          fi
