@@ -99,7 +99,7 @@ def render(svg_text, mode, x, y, width):
         halo = f' filter="url(#{key}led)"'
     return (
         f'<svg {pos} viewBox="{view}" xmlns="http://www.w3.org/2000/svg">'
-        '<desc>逐日贡献日历与贪吃蛇动画</desc>'
+        '<desc>Daily contribution calendar with an animated snake</desc>'
         f'<style>{"".join(rules)}</style><defs>{glow}'
         f'<pattern id="{key}face" width="1" height="1" viewBox="0 0 14 14">'
         f'<path fill="{snake[0]}" d="M0 0h14v14H0z"/>'

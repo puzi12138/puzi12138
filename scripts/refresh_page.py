@@ -6,11 +6,14 @@ from xml.etree import ElementTree as ET
 
 repo = Path(__file__).resolve().parent.parent
 stats = json.loads((repo / "scripts/stats.json").read_text(encoding="utf8"))
-summary = (f'近一年 {stats["contributions"]} 次贡献，当前连续 {stats["current_streak"]} 天，'
-           f'最长 {stats["longest_streak"]} 天，{stats["prs"]} 个 PR，{stats["merged_prs"]} 个已合并。')
+summary = None
 for mode in ("day", "night"):
     for suffix in ("", "-mobile"):
         image = ET.parse(repo / f"assets/metrics-{mode}{suffix}.svg").getroot()
+        title = image.findtext("{*}title")
+        if not title or (summary is not None and title != summary):
+            raise ValueError("Missing or inconsistent bridge summary")
+        summary = title
         daily = image.findall('.//{*}rect[@width="12"]')
         if not 364 <= len(daily) <= 378:
             raise ValueError("Missing or incomplete calendar")

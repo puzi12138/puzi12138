@@ -63,20 +63,24 @@ def _pixels(rows, x, y, unit, colours):
 
 def _number(value, cx, top, room, day_unit, p):
     digits = str(value)
-    scale = min(6, (room - (31 if day_unit else 0)) // (len(digits)*6 - 1))
+    unit = ("day" if value == 1 else "days") if day_unit else ""
+    unit_width = {"": 0, "day": 36, "days": 47}[unit]
+    suffix = unit_width + 8 if unit else 0
+    scale = min(6, max(1, (room - suffix) // (len(digits)*6 - 1)))
     rows = ["0".join(f"{_DIGITS[int(n)][r]:05b}" for n in digits) for r in range(7)]
     width = len(rows[0])*scale
-    x = cx - (width + (29 if day_unit else 0)) // 2
+    x = cx - (width + suffix) // 2
     y = top + (42 - scale*7)//2
     text = _pixels(rows, x + 1, y + 2, scale, {"1": p["highlight"]})
     text += _pixels(rows, x, y, scale, {"1": p["ink"]})
-    if day_unit:
-        text += _label("天", x + width + 18, top+40, 23, p["label"])
+    if unit:
+        text += _label(unit, x + width + 8 + unit_width / 2, top + 39, 20, p["label"], unit_width)
     return text
 
 
-def _label(label, cx, baseline, size, colour):
+def _label(label, cx, baseline, size, colour, width):
     return (f'<text x="{cx}" y="{baseline}" text-anchor="middle" font-size="{size}" '
+            f'textLength="{width}" lengthAdjust="spacingAndGlyphs" '
             f'font-weight="650" fill="{colour}" shape-rendering="geometricPrecision">{label}</text>')
 
 
@@ -90,13 +94,13 @@ def render(stats, snake_svg, mode, mobile=False):
     values = [int(stats[k]) for k in ("contributions", "current_streak", "longest_streak", "prs", "merged_prs")]
     if not all(0 <= n <= 99999999 for n in values):
         raise ValueError("Expected non-negative counters of at most eight digits")
-    labels = ("近一年贡献", "当前连续", "最长连续", "PR", "已合并")
-    summary = "，".join(f"{label} {n}" + (" 天" if i in (1, 2) else "")
-                       for i, (label, n) in enumerate(zip(labels, values)))
+    labels = ("Contributions (1y)", "Current streak", "Longest streak", "PRs", "Merged")
+    summary = (f'{values[0]} contributions in the past year, current streak {values[1]} '
+               f'{"day" if values[1] == 1 else "days"}, longest streak {values[2]} '
+               f'{"day" if values[2] == 1 else "days"}, {values[3]} PRs, {values[4]} merged.')
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-        'role="img" xml:lang="zh-CN" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,'
-        'Source Han Sans SC,WenQuanYi Zen Hei,sans-serif">',
+        'role="img" xml:lang="en" font-family="Arial,Helvetica,sans-serif">',
         f'<title>{summary}</title>',
         '<g shape-rendering="crispEdges">',
     ]
@@ -134,7 +138,7 @@ def render(stats, snake_svg, mode, mobile=False):
         box(x, 6, 6, 24, "edge")
         box(x, 6, 3, 24, "steel_lit")
         box(x-2, 24, 10, 6, "steel")
-    for x in ((20, 400, w-20) if mobile else (20, 754, w-20)):
+    for x in ((20, 400, w-20) if mobile else (20, 800, w-20)):
         lamp(x)
 
     # A continuous painted girder. The ends turn down onto the lower flange.
@@ -146,7 +150,7 @@ def render(stats, snake_svg, mode, mobile=False):
     box(8, 38, w-16, 4, "face_dk")
     box(8, foot-4, w-16, 4, "face_lit")
     # The deck is held by two end cleats and a centre splice on wide signs.
-    for x in ([0, w-16] if mobile else [0, 746, w-16]):
+    for x in ([0, w-16] if mobile else [0, 792, w-16]):
         box(x, 34, 16, foot-32, "shade")
         box(x+2, 34, 11, foot-34, "steel")
         box(x+2, 34, 2, foot-34, "steel_lit")
@@ -174,22 +178,26 @@ def render(stats, snake_svg, mode, mobile=False):
     box(0, foot+28, w, 4, "edge")
 
     # Five readings share a single metal surface, without separate panels.
-    edges = (24, 200, 358, 516, 632, 776) if mobile else (21, 193, 341, 489, 601, 742)
+    edges = (20, 226, 400, 578, 672, 780) if mobile else (20, 228, 404, 584, 680, 788)
+    # Give the icon and label a fixed combined width across fallback fonts.
+    label_widths = (165, 131, 136, 37, 69)
     icon_colours = ("label", "flame", "flag", "label", "flag")
     label_top = 56 if mobile else 65
     for i, (label, value) in enumerate(zip(labels, values)):
         cx = (edges[i]+edges[i+1])//2
-        size = 23 if mobile else 22
-        label_width = len(label)*size if label != "PR" else 33
+        size = 20
+        label_width = label_widths[i]
         icon_x = cx - (label_width + 30)//2
         out.append(_pixels(_ICONS[i], icon_x, label_top, 2, {"a": p[icon_colours[i]], "b": p["gold"]}))
-        out.append(_label(label, cx+15, label_top + 20, size, p["label"]))
-        out.append(_number(value, cx, label_top + 37, edges[i+1]-edges[i]-10, i in (1,2), p))
+        out.append(_label(label, cx + 15, label_top + 18, size, p["label"], label_width))
+        # Use the narrower PR column for both counts so their digits match.
+        room = edges[i+1] - edges[i] - 10 if i < 3 else 86
+        out.append(_number(value, cx, label_top + 37, room, i in (1,2), p))
     out.append("</g>")
     if mobile:
         out.append(snake.render(snake_svg, mode, 28, 151, 744))
     else:
-        out.append(snake.render(snake_svg, mode, 778, 39, 792))
+        out.append(snake.render(snake_svg, mode, 824, 42, 746))
     out.append("</svg>")
     return "".join(out)
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a1a31">
-<title>月湾街 · 夜食与书</title>
+<title>Moon Bay Street · 夜食与书</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%230b3550' d='M0 0h20v20H0z'/%3E%3Cpath fill='%23ffca70' d='M7 2h5v1H9v2H7v6h2v2h6v-2h2v3h-2v2h-3v2H6v-2H4v-2H2V7h2V4h3Z'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Street;src:url("fonts/fusion-pixel-12px-proportional-zh_hans.ttf.woff2") format("woff2");font-weight:400;font-display:swap}
@@ -123,6 +123,8 @@ body[data-paused=true] *{animation-play-state:paused!important;transition-durati
 @media(min-width:701px) and (max-width:1150px){.type{display:none}}
 @media(max-width:520px){.mainstreet{aspect-ratio:1.28}}
 @media(min-width:920px){.type{max-width:28vw;overflow:hidden}}
+@media(max-width:700px){.brand h1{font-size:clamp(15px,4.6vw,22px);letter-spacing:0}.brand{gap:5px}}
+@media(max-width:380px){.brand svg{width:24px;height:24px}.daygroup button{padding:0 3px}}
 </style>
 </head>
 <body>
@@ -144,9 +146,9 @@ body[data-paused=true] *{animation-play-state:paused!important;transition-durati
 <header class="skyline">
 <div class="brand">
 <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#febd57" d="M12 1h6v2h-4v2h-3v3H9v6h2v3H6v-2H4V8h2V5h2V3h4Z"/><path fill="#ffe6a1" d="M14 1h3v1h-3zm-4 2h3v1h-3zM7 5h2v2H7z"/><path fill="var(--mint)" d="M1 20h3v-2h4v-2h3v-3h3v-2h3V8h2v3h3v2h3v3h3v2h3v2H1Zm3 2h3v4H4zm7 0h3v4h-3zm11 0h3v4h-3zm6 0h1v3h-1zM0 27h11v1H0zm16 0h15v1H16zm-9 3h15v1H7z"/><path fill="var(--gold)" d="M26 1h1v2h2v1h-2v2h-1V4h-2V3h2Zm-5 5h2v2h-2zM4 22h2v2H4zm8 0h1v2h-1zm5 0h3v3h-3z"/></svg>
-<h1>月湾街</h1>
+<h1 lang="en">Moon Bay Street</h1>
 </div>
-<div class="type" aria-hidden="true"><span id="words">写证明，也写代码。</span></div>
+<div class="type" aria-hidden="true"><span id="words">I write proofs and code.</span></div>
 <nav class="controls" aria-label="逛街">
 <div class="places" role="group" aria-label="选择店铺">
 <button data-place="stall" aria-pressed="true"><svg aria-hidden="true"><use href="#pot"/></svg>夜食小摊</button>
@@ -165,7 +167,7 @@ body[data-paused=true] *{animation-play-state:paused!important;transition-durati
 <div id="front" class="frontshop"></div>
 <a class="heroLink" href="#shops" aria-label="沿河去街尾"><svg viewBox="0 0 22 16" aria-hidden="true"><path fill="currentColor" d="M1 1h4v2h3v2h6V3h3V1h4v3h-3v2h-3v2H7V6H4V4H1ZM5 9h3v2h6V9h3v3h-3v2H8v-2H5Z"/></svg></a>
 </section>
-<div class="viaduct" id="viaduct" role="img" aria-label="近一年 983 次贡献，当前连续 14 天，最长 14 天，168 个 PR，121 个已合并。"></div>
+<div class="viaduct" lang="en" id="viaduct" role="img" aria-label="983 contributions in the past year, current streak 14 days, longest streak 14 days, 168 PRs, 121 merged."></div>
 <section class="alley" id="shops" aria-label="沿江街景，轻触任意一扇橱窗">
 <div id="lane" class="backdrop"></div>
 <button class="door" data-shop="proof" aria-label="翻阅证明和反例" aria-haspopup="dialog"><i aria-hidden="true" class="flare"></i><i aria-hidden="true" class="detail"></i></button>
@@ -202,10 +204,10 @@ const nav={
  ['拆开信封，读完整证明','https://github.com/puzi12138/alternating-cycle-clocks']]}
 };
 const captions={
- 'stall-night':['写证明，也写代码。','锅还热着，坐一会儿吧。','夜深了，河对岸还有灯。'],
- 'stall-day':['沿河走走，去吃点热的。','写证明，也写代码。'],
- 'book-night':['星河书屋，今夜有灯。','写证明，也写代码。','找一个足够小的反例。'],
- 'book-day':['书页翻开，风从河上来。','写证明，也写代码。']
+ 'stall-night':['I write proofs and code.','锅还热着，坐一会儿吧。','夜深了，河对岸还有灯。'],
+ 'stall-day':['沿河走走，去吃点热的。','I write proofs and code.'],
+ 'book-night':['星河书屋，今夜有灯。','I write proofs and code.','找一个足够小的反例。'],
+ 'book-day':['书页翻开，风从河上来。','I write proofs and code.']
 };
 let ticker=0;
 function write(){
