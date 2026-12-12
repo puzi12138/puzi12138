@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="179.2" height="74" viewBox="0 0 179.2 74" role="img">
+<title>Projects</title>
+<path fill="#e4f1d7" d="M0 0H179.2V74H0Z"/>
+<path fill="#5b8e81" d="M0 70H179.2V74H0ZM0 21h2v30H0Z"/>
+<text x="77.6" y="45" textLength="114" lengthAdjust="spacingAndGlyphs" font-size="27" font-weight="bold" text-anchor="middle" fill="#235858" font-family="Consolas, Liberation Mono, Microsoft YaHei, PingFang SC, monospace">Projects</text>
+<path fill="#ae5525" d="M148 24h16v16h-4V31l-14 14-3-3 14-14h-9Z"/>
+</svg>

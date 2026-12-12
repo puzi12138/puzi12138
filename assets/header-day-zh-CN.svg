@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="806.4" height="74" viewBox="0 0 806.4 74" role="img" xml:lang="zh-CN">
+<title>月湾街 · 写证明，也写代码。</title>
+<style>
+text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;font-weight:bold}
+@keyframes typing{0%,54%{width:280px}68%,71%{width:0}88%,100%{width:280px}}
+.type{animation:typing 9s steps(9,end) infinite}
+@media(prefers-reduced-motion:reduce){.type{animation:none}}
+</style>
+<path fill="#e4f1d7" d="M0 0H806.4V74H0Z"/><path fill="#5b8e81" d="M0 70H806.4V74H0Z"/>
+<g transform="translate(26 9) scale(1.6)">
+<path fill="#ae5525" d="M12 1h6v2h-4v2h-3v3H9v6h2v3H6v-2H4V8h2V5h2V3h4Z"/>
+<path fill="#235858" d="M1 20h3v-2h4v-2h3v-3h3v-2h3V8h2v3h3v2h3v3h3v2h3v2H1Zm3 2h3v4H4zm7 0h3v4h-3zm11 0h3v4h-3zm6 0h1v3h-1zM0 27h11v1H0zm16 0h15v1H16zm-9 3h15v1H7z"/>
+<path fill="#ae5525" d="M26 1h1v2h2v1h-2v2h-1V4h-2V3h2Zm-5 5h2v2h-2zM4 22h2v2H4zm8 0h1v2h-1zm5 0h3v3h-3z"/></g>
+<text x="95" y="47" letter-spacing="3" fill="#15423e" font-size="32">月湾街</text>
+<path stroke="#5b8e81" stroke-width="2" d="M236 20v31"/>
+<clipPath id="clip"><rect x="262" y="0" width="280" height="70" class="type"/></clipPath>
+<text x="262" y="45" font-size="25" letter-spacing="1" fill="#235858" clip-path="url(#clip)">写证明，也写代码。</text>
+</svg>

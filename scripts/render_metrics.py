@@ -61,10 +61,9 @@ def _pixels(rows, x, y, unit, colours):
     return "".join(paths)
 
 
-def _number(value, cx, top, room, day_unit, p):
+def _number(value, cx, top, room, unit, p):
     digits = str(value)
-    unit = ("day" if value == 1 else "days") if day_unit else ""
-    unit_width = {"": 0, "day": 36, "days": 47}[unit]
+    unit_width = {"": 0, "day": 36, "days": 47, "天": 22}[unit]
     suffix = unit_width + 8 if unit else 0
     scale = min(6, max(1, (room - suffix) // (len(digits)*6 - 1)))
     rows = ["0".join(f"{_DIGITS[int(n)][r]:05b}" for n in digits) for r in range(7)]
@@ -74,7 +73,8 @@ def _number(value, cx, top, room, day_unit, p):
     text = _pixels(rows, x + 1, y + 2, scale, {"1": p["highlight"]})
     text += _pixels(rows, x, y, scale, {"1": p["ink"]})
     if unit:
-        text += _label(unit, x + width + 8 + unit_width / 2, top + 39, 20, p["label"], unit_width)
+        text += _label(unit, x + width + 8 + unit_width / 2, top + 39,
+                       22 if unit == "天" else 20, p["label"], unit_width)
     return text
 
 
@@ -84,23 +84,38 @@ def _label(label, cx, baseline, size, colour, width):
             f'font-weight="650" fill="{colour}" shape-rendering="geometricPrecision">{label}</text>')
 
 
-def render(stats, snake_svg, mode, mobile=False):
+def render(stats, snake_svg, mode, mobile=False, lang="en"):
     """Return a self-contained SVG. stats uses the fields from stats.json."""
     if mode not in ("day", "night"):
         raise ValueError("mode must be day or night")
+    if lang not in ("en", "zh-CN"):
+        raise ValueError("lang must be en or zh-CN")
     p = _DAY if mode == "day" else _NIGHT
     w, h = (800, 310) if mobile else (1600, 204)
     foot = h - 32
     values = [int(stats[k]) for k in ("contributions", "current_streak", "longest_streak", "prs", "merged_prs")]
     if not all(0 <= n <= 99999999 for n in values):
         raise ValueError("Expected non-negative counters of at most eight digits")
-    labels = ("Contributions (1y)", "Current streak", "Longest streak", "PRs", "Merged")
-    summary = (f'{values[0]} contributions in the past year, current streak {values[1]} '
-               f'{"day" if values[1] == 1 else "days"}, longest streak {values[2]} '
-               f'{"day" if values[2] == 1 else "days"}, {values[3]} PRs, {values[4]} merged.')
+    # Keep the text and icon widths predictable across fallback fonts.
+    if lang == "zh-CN":
+        font = "Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif"
+        labels = ("近一年贡献", "当前连续", "最长连续", "PR", "已合并")
+        label_widths = (115, 92, 92, 33, 69)
+        edges = (20, 196, 356, 516, 636, 780) if mobile else (20, 198, 360, 522, 642, 788)
+        units = ("", "天", "天", "", "")
+        summary = (f'近一年 {values[0]} 次贡献，当前连续 {values[1]} 天，最长连续 {values[2]} 天，'
+                   f'共提交 {values[3]} 个 PR，其中 {values[4]} 个已合并。')
+    else:
+        font = "Arial,Helvetica,sans-serif"
+        labels = ("Contributions (1y)", "Current streak", "Longest streak", "PRs", "Merged")
+        label_widths = (165, 131, 136, 37, 69)
+        edges = (20, 226, 400, 578, 672, 780) if mobile else (20, 228, 404, 584, 680, 788)
+        units = ("", "day" if values[1] == 1 else "days", "day" if values[2] == 1 else "days", "", "")
+        summary = (f'{values[0]} contributions in the past year, current streak {values[1]} '
+                   f'{units[1]}, longest streak {values[2]} {units[2]}, {values[3]} PRs, {values[4]} merged.')
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-        'role="img" xml:lang="en" font-family="Arial,Helvetica,sans-serif">',
+        f'role="img" xml:lang="{lang}" font-family="{font}">',
         f'<title>{summary}</title>',
         '<g shape-rendering="crispEdges">',
     ]
@@ -178,26 +193,24 @@ def render(stats, snake_svg, mode, mobile=False):
     box(0, foot+28, w, 4, "edge")
 
     # Five readings share a single metal surface, without separate panels.
-    edges = (20, 226, 400, 578, 672, 780) if mobile else (20, 228, 404, 584, 680, 788)
-    # Give the icon and label a fixed combined width across fallback fonts.
-    label_widths = (165, 131, 136, 37, 69)
     icon_colours = ("label", "flame", "flag", "label", "flag")
     label_top = 56 if mobile else 65
     for i, (label, value) in enumerate(zip(labels, values)):
         cx = (edges[i]+edges[i+1])//2
-        size = 20
+        size = 23 if lang == "zh-CN" else 20
         label_width = label_widths[i]
         icon_x = cx - (label_width + 30)//2
         out.append(_pixels(_ICONS[i], icon_x, label_top, 2, {"a": p[icon_colours[i]], "b": p["gold"]}))
-        out.append(_label(label, cx + 15, label_top + 18, size, p["label"], label_width))
+        out.append(_label(label, cx + 15, label_top + (20 if lang == "zh-CN" else 18),
+                          size, p["label"], label_width))
         # Use the narrower PR column for both counts so their digits match.
         room = edges[i+1] - edges[i] - 10 if i < 3 else 86
-        out.append(_number(value, cx, label_top + 37, room, i in (1,2), p))
+        out.append(_number(value, cx, label_top + 37, room, units[i], p))
     out.append("</g>")
     if mobile:
-        out.append(snake.render(snake_svg, mode, 28, 151, 744))
+        out.append(snake.render(snake_svg, mode, 28, 151, 744, lang))
     else:
-        out.append(snake.render(snake_svg, mode, 824, 42, 746))
+        out.append(snake.render(snake_svg, mode, 824, 42, 746, lang))
     out.append("</svg>")
     return "".join(out)
 
@@ -210,4 +223,6 @@ if __name__ == "__main__":
     for theme in ("day", "night"):
         for small in (False, True):
             suffix = "-mobile" if small else ""
-            (assets / f"metrics-{theme}{suffix}.svg").write_text(render(stats, raw, theme, small), encoding="utf8", newline="\n")
+            for lang, ending in (("en", ""), ("zh-CN", "-zh-CN")):
+                path = assets / f"metrics-{theme}{suffix}{ending}.svg"
+                path.write_text(render(stats, raw, theme, small, lang), encoding="utf8", newline="\n")

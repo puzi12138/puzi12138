@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134.4" height="74" viewBox="0 0 134.4 74" role="img">
+<title>English</title>
+<path fill="#0a1a31" d="M0 0H134.4V74H0Z"/>
+<path fill="#357080" d="M0 70H134.4V74H0ZM0 21h2v30H0Z"/>
+<text x="67.2" y="45" textLength="91" lengthAdjust="spacingAndGlyphs" font-size="25" font-weight="bold" text-anchor="middle" fill="#fff2ca" font-family="Consolas, Liberation Mono, Microsoft YaHei, PingFang SC, monospace">English</text>
+<path fill="#ffcc76" d="M121.4 33h5v5h-5z"><animate attributeName="opacity" values="1;1;.15;.15;1" dur="2.4s" repeatCount="indefinite"/></path>
+</svg>

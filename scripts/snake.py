@@ -27,7 +27,7 @@ def _num(n):
     return f"{n:.6f}".rstrip("0").rstrip(".")
 
 
-def render(svg_text, mode, x, y, width):
+def render(svg_text, mode, x, y, width, lang="en"):
     """Return a transparent, namespaced, width × (width / 6) SVG layer."""
     if mode not in _PALETTES or float(width) <= 0:
         raise ValueError("Use day or night and a positive width")
@@ -97,9 +97,11 @@ def render(svg_text, mode, x, y, width):
                 '<feGaussianBlur stdDeviation="1.7"/>'
                 '<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>')
         halo = f' filter="url(#{key}led)"'
+    description = ("逐日贡献日历与贪吃蛇动画" if lang == "zh-CN"
+                   else "Daily contribution calendar with an animated snake")
     return (
         f'<svg {pos} viewBox="{view}" xmlns="http://www.w3.org/2000/svg">'
-        '<desc>Daily contribution calendar with an animated snake</desc>'
+        f'<desc>{description}</desc>'
         f'<style>{"".join(rules)}</style><defs>{glow}'
         f'<pattern id="{key}face" width="1" height="1" viewBox="0 0 14 14">'
         f'<path fill="{snake[0]}" d="M0 0h14v14H0z"/>'

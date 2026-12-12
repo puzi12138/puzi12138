@@ -1,7 +1,9 @@
-# 屏幕上的改动
+# Open source contributions
 
-- [ProofMesh](https://github.com/ProofMesh-org/ProofMesh/pull/558) · 把响应延迟测到最后一个字节。
-- [Cockpit Tools](https://github.com/jlcodes99/cockpit-tools/pull/3570) · 隐藏窗口时暂停显示查询。
-- [Marked](https://github.com/markedjs/marked/pull/4374) · 示例文件丢失时保留编辑器。
+**English** · [简体中文](./PATCHES.zh-CN.md)
 
-[回到街口](./README.md)
+- [ProofMesh](https://github.com/ProofMesh-org/ProofMesh/pull/558) measures latency through the last byte of the response.
+- [Cockpit Tools](https://github.com/jlcodes99/cockpit-tools/pull/3570) pauses display queries while the main window is hidden.
+- [Marked](https://github.com/markedjs/marked/pull/4374) preserves the editor contents when an example file is missing.
+
+[Back to Moon Bay Street](./README.md) · [Projects](./PROJECTS.md)

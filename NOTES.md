@@ -1,7 +1,9 @@
-# 桌上摊开的笔记
+# Notes by the telescope
 
-[中文手稿](https://github.com/puzi12138/math-research/blob/main/README.zh-CN.md) · [Research notes](https://github.com/puzi12138/math-research)
+**English** · [简体中文](./NOTES.zh-CN.md)
 
-也可以先从整数分拆中的[一个小反例](https://github.com/puzi12138/hook-length-bias-odd-partitions)读起。
+[Browse the mathematics catalog](https://github.com/puzi12138/math-research) · [中文手稿](https://github.com/puzi12138/math-research/blob/main/README.zh-CN.md)
 
-[回到街口](./README.md)
+For a short first read, see [a counterexample involving the partitions of 13](https://github.com/puzi12138/hook-length-bias-odd-partitions).
+
+[Back to Moon Bay Street](./README.md) · [Projects](./PROJECTS.md)

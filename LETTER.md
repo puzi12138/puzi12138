@@ -1,7 +1,11 @@
-# 一封未拆的信
+# A letter with a puzzle
 
-圆环上有相同数量的快钟和慢钟。每只钟第一次响时，如果左右邻居还没有被选中，就选中它。怎样排列快慢钟，才能让最终选中数量的期望最大？
+**English** · [简体中文](./LETTER.zh-CN.md)
 
-[读完整证明](https://github.com/puzi12138/alternating-cycle-clocks)
+Arrange equal numbers of fast and slow clocks around a circle. Their first ringing times are independent and exponentially distributed. When a clock rings for the first time, select it if neither of its neighbors has been selected.
 
-[回到街口](./README.md)
+Which arrangement maximizes the expected number of selected clocks?
+
+[Read the proof](https://github.com/puzi12138/alternating-cycle-clocks)
+
+[Back to Moon Bay Street](./README.md) · [Projects](./PROJECTS.md)
