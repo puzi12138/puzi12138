@@ -40,6 +40,7 @@
 
 | 仓库 | 简介 |
 | --- | --- |
+| [puzi12138.github.io](https://github.com/puzi12138/puzi12138.github.io/blob/main/README.zh-CN.md) | 在月湾街的四种光景中漫步，翻阅数学研究与开源贡献，拆开红信箱里的谜题。 |
 | [puzi12138](https://github.com/puzi12138/puzi12138/blob/main/README.zh-CN.md) | 月湾街的像素夜市、会动的贡献日历，还有一封藏在信箱里的谜题。 |
 | [CUSGA-OF-KAIBAI](https://github.com/puzi12138/CUSGA-OF-KAIBAI/blob/main/README.zh-CN.md) | 开摆团队的 CUSGA 游戏项目，收录角色与剧情设定、美术素材和配乐。 |
 | [CSUGAMES](https://github.com/puzi12138/CSUGAMES/blob/main/README.zh-CN.md) | CSUGAMES 的最初口号。 |

@@ -40,6 +40,7 @@
 
 | Repository | Overview |
 | --- | --- |
+| [puzi12138.github.io](https://github.com/puzi12138/puzi12138.github.io) | Walk through four times of day on Moon Bay Street, browse mathematics and code, and open a puzzle in the red mailbox. |
 | [puzi12138](https://github.com/puzi12138/puzi12138) | An animated riverside street with a night stall, a contribution calendar, and a puzzle in the mailbox. |
 | [CUSGA-OF-KAIBAI](https://github.com/puzi12138/CUSGA-OF-KAIBAI) | Game design notes, artwork, and music from Team Kaibai’s CUSGA project. |
 | [CSUGAMES](https://github.com/puzi12138/CSUGAMES) | The original CSUGAMES motto. |
