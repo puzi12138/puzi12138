@@ -1,12 +1,12 @@
 {
-  "as_of": "2026-12-20",
-  "contributions": 1258,
-  "current_streak": 5,
+  "as_of": "2026-12-21",
+  "contributions": 1285,
+  "current_streak": 6,
   "longest_streak": 16,
   "streak_start": "2026-12-16",
-  "streak_end": "2026-12-20",
-  "commits": 501,
-  "prs": 246,
-  "merged_prs": 192,
+  "streak_end": "2026-12-21",
+  "commits": 511,
+  "prs": 256,
+  "merged_prs": 199,
   "issues": 31
 }
