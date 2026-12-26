@@ -1,8 +1,7 @@
-"""Refresh stats.json from public pages only. No login or API key is used.
+"""Use GitHub's public calendar and search counts, with dated per-source fallbacks.
 
-Contributions use GitHub's trailing calendar. Commits are GitHub Readme
-Stats' rolling-year commit contributions, not a count across every branch.
-PRs, merged PRs, issues and the longest daily streak cover all years.
+The longest daily streak includes the previous verified all-time record.
+Only the undisplayed rolling-year commit count uses the optional stats card.
 """
 
 import json
@@ -13,6 +12,7 @@ from http.client import IncompleteRead
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
@@ -40,7 +40,7 @@ def read_page(request):
         return response.read().decode("utf-8")
 
 
-def calendar_totals(page, today):
+def calendar_totals(page, today, previous):
     # Some tooltips say "100+". Use the exact header total, not a sum of tooltips.
     header = re.search(
         r'id="js-contribution-activity-description"[^>]*>\s*([\d,]+)\s+contributions?\s+in the last year',
@@ -50,71 +50,90 @@ def calendar_totals(page, today):
         date.fromisoformat(day): level != "0"
         for day, level in re.findall(r'data-date="([\d-]+)"[^>]*data-level="([0-4])"', page)
     }
-    if not header or not all(today - i * DAY in days for i in range(365)):
+    if not header or len(days) < 365 or not all(today - i * DAY in days for i in range(365)):
         raise ValueError("Missing or incomplete public contribution calendar")
+    if max(days) != today or (today - min(days)).days + 1 != len(days):
+        raise ValueError("Unexpected contribution calendar date range")
     total = int(header[1].replace(",", ""))
-    if total < sum(days.values()):
+    if total < sum(days.values()) or not any(days.values()):
         raise ValueError("Inconsistent contribution total")
+    # Include a new record even when it ended between two refreshes.
+    longest = previous["longest_streak"]
+    first = min(days)
+    run = 0
+    start, end = previous["streak_start"], previous["streak_end"]
+    if start and end and date.fromisoformat(start) < first <= date.fromisoformat(end):
+        run = (first - date.fromisoformat(start)).days
+    for day in sorted(days):
+        if day == today and not days[day]:
+            break  # Yesterday's run counts until the end of today.
+        run = run + 1 if days[day] else 0
+        longest = max(longest, run)
     end = today if days[today] else today - DAY
-    start = end
-    while days.get(start):
-        start -= DAY
-    # A run may have begun before GitHub's rolling calendar starts.
-    return total, (end - start).days, start not in days
-
-
-def card_totals(svg):
-    # Visible values may be abbreviated. The accessible description has integers.
-    description = ElementTree.fromstring(svg).findtext("{*}desc") or ""
-    fields = {
-        "commits": r"Total Commits\s*\(last year\)",
-        "prs": "Total PRs",
-        "merged_prs": "Total PRs Merged",
-        "issues": "Total Issues",
-    }
-    counts = {}
-    for key, label in fields.items():
-        match = re.search(label + r"\s*:\s*(\d+(?:,\d{3})*)(?=, |$)", description)
-        if not match:
-            raise ValueError(f"Missing or inexact GitHub Readme Stats field: {key}")
-        counts[key] = int(match[1].replace(",", ""))
-    if not 0 < counts["merged_prs"] <= counts["prs"]:
-        raise ValueError("Unavailable or inconsistent public PR counts")
-    return counts
-
-
-def collect(today):
-    page = fetch(f"https://github.com/users/{USER}/contributions")
-    contributions, recent, cropped = calendar_totals(page, today)
-    streak = json.loads(fetch(f"https://streak-stats.demolab.com/?user={USER}&type=json"))
-    current = streak["currentStreak"]
-    length = current["length"]
-    longest = streak["longestStreak"]["length"]
-    if (
-        streak["mode"] != "daily" or streak["excludedDays"]
-        or type(length) is not int or type(longest) is not int
-        or not 0 <= length <= longest or longest < 1
-        or length < recent or (length > recent and not cropped)
-    ):
-        raise ValueError("Streak data disagree with the public calendar")
-    if length:
-        start, end = date.fromisoformat(current["start"]), date.fromisoformat(current["end"])
-        if (end - start).days + 1 != length or end not in (today, today - DAY):
-            raise ValueError("Stale or invalid streak dates")
-    card = fetch(f"https://github-readme-stats.vercel.app/api?username={USER}&show=prs_merged&hide_rank=true")
     return {
         "as_of": today.isoformat(),
-        "contributions": contributions,
-        "current_streak": length,
+        "contributions": total,
+        "current_streak": run,
         "longest_streak": longest,
-        "streak_start": current["start"] if length else None,
-        "streak_end": current["end"] if length else None,
-        **card_totals(card),
+        "streak_start": (end - (run - 1) * DAY).isoformat() if run else None,
+        "streak_end": end.isoformat() if run else None,
     }
+
+
+def public_count(filters):
+    query = urlencode({"q": f"author:{USER} is:public {filters}", "per_page": 1})
+    data = json.loads(fetch(f"https://api.github.com/search/issues?{query}"))
+    if not isinstance(data, dict):
+        raise ValueError("Invalid GitHub search response")
+    count = data["total_count"]
+    if data.get("incomplete_results") is not False or type(count) is not int or count <= 0:
+        raise ValueError("Missing or incomplete public search count")
+    return count
+
+
+def pull_requests():
+    prs = public_count("is:pr")
+    merged = public_count("is:pr is:merged")
+    if merged > prs:
+        raise ValueError("Inconsistent public PR counts")
+    return {"prs": prs, "merged_prs": merged}
+
+
+def commits():
+    svg = fetch(f"https://github-readme-stats.vercel.app/api?username={USER}&show=prs_merged&hide_rank=true")
+    description = ElementTree.fromstring(svg).findtext("{*}desc") or ""
+    match = re.search(r"Total Commits\s*\(last year\)\s*:\s*(\d+(?:,\d{3})*)(?=, |$)", description)
+    if not match or not int(match[1].replace(",", "")):
+        raise ValueError("Missing or inexact public commit count")
+    return {"commits": int(match[1].replace(",", ""))}
+
+
+def collect(today, previous):
+    snapshot = previous.copy()
+    sources = {
+        "calendar": lambda: calendar_totals(
+            fetch(f"https://github.com/users/{USER}/contributions"), today, previous
+        ),
+        "prs": pull_requests,
+        "issues": lambda: {"issues": public_count("is:issue")},
+        "commits": commits,
+    }
+    for source, load in sources.items():
+        stamp = "as_of" if source == "calendar" else f"{source}_as_of"
+        try:
+            values = load()
+        except (OSError, IncompleteRead, ValueError, KeyError, ElementTree.ParseError) as exc:
+            snapshot.setdefault(stamp, previous["as_of"])
+            print(f"::warning::Keeping {source} from {snapshot[stamp]} ({type(exc).__name__})")
+        else:
+            snapshot.update(values)
+            snapshot[stamp] = today.isoformat()
+    return snapshot
 
 
 def main():
-    snapshot = collect(datetime.now(timezone.utc).date())
+    previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
+    snapshot = collect(datetime.now(timezone.utc).date(), previous)
     # Finish all requests and validation before atomically replacing the last good file.
     with NamedTemporaryFile(dir=OUTPUT.parent, delete=False) as temp:
         temp.write((json.dumps(snapshot, indent=2) + "\n").encode("utf-8"))
