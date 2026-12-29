@@ -1,15 +1,15 @@
 {
-  "as_of": "2026-12-27",
-  "contributions": 1318,
-  "current_streak": 4,
+  "as_of": "2026-12-29",
+  "contributions": 1325,
+  "current_streak": 5,
   "longest_streak": 16,
   "streak_start": "2026-12-24",
-  "streak_end": "2026-12-27",
+  "streak_end": "2026-12-28",
   "commits": 513,
-  "prs": 258,
-  "merged_prs": 207,
+  "prs": 259,
+  "merged_prs": 211,
   "issues": 31,
-  "prs_as_of": "2026-12-27",
-  "issues_as_of": "2026-12-27",
+  "prs_as_of": "2026-12-29",
+  "issues_as_of": "2026-12-29",
   "commits_as_of": "2026-12-24"
 }
